@@ -873,8 +873,14 @@ img {
   margin-bottom: 52px;
   position: relative;
 }
+.avanti-banner picture {
+  display: block;
+  width: 100%;
+}
 .avanti-banner img {
   width: 100%;
+  min-width: 100%;
+  max-width: none;
   display: block;
 }
 
