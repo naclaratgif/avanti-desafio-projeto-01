@@ -4,6 +4,54 @@ document.addEventListener("DOMContentLoaded", () => {
   const searchResult = document.getElementById("sResult");
   const hamburgerButton = document.getElementById("hbg");
   const navInner = document.getElementById("navInner");
+  const megaLinks = Array.from(document.querySelectorAll(".has-mega > a"));
+  const footerColumns = Array.from(document.querySelectorAll(".f-col"));
+  const secondaryProducts = document.getElementById("secondaryProducts");
+  const avantiBanner = document.getElementById("avantiBanner");
+  const newsletterSection = document.querySelector(".newsletter");
+  const mobileViewport = window.matchMedia("(max-width: 768px)");
+
+  const syncFooterAccordion = () => {
+    footerColumns.forEach((column, index) => {
+      const toggle = column.querySelector(".f-col-toggle");
+
+      if (!toggle) {
+        return;
+      }
+
+      const shouldOpen = !mobileViewport.matches || index === 0;
+
+      column.classList.toggle("is-open", shouldOpen);
+      toggle.setAttribute("aria-expanded", String(shouldOpen));
+    });
+  };
+
+  const syncMobileLayout = () => {
+    if (!secondaryProducts || !avantiBanner || !newsletterSection) {
+      return;
+    }
+
+    if (mobileViewport.matches) {
+      newsletterSection.before(avantiBanner);
+      return;
+    }
+
+    secondaryProducts.after(avantiBanner);
+  };
+
+  const closeMobileSubmenus = () => {
+    document.querySelectorAll(".nav-item.mobile-open").forEach((item) => {
+      item.classList.remove("mobile-open");
+    });
+  };
+
+  const syncDesktopState = () => {
+    if (!mobileViewport.matches) {
+      navInner.classList.remove("open");
+      hamburgerButton.setAttribute("aria-expanded", "false");
+      closeMobileSubmenus();
+    }
+  };
 
   const setSearchResult = () => {
     const query = searchInput.value.trim();
@@ -103,8 +151,8 @@ document.addEventListener("DOMContentLoaded", () => {
       },
       pagination: false,
       breakpoints: {
-        0: { slidesPerView: 1.08, spaceBetween: 10 },
-        390: { slidesPerView: 1.22, spaceBetween: 10 },
+        0: { slidesPerView: 2, spaceBetween: 10 },
+        390: { slidesPerView: 2, spaceBetween: 12 },
         480: { slidesPerView: 2, spaceBetween: 14 },
         768: { slidesPerView: 3, spaceBetween: 16 },
         1024: { slidesPerView: 4, spaceBetween: 16 },
@@ -152,7 +200,70 @@ document.addEventListener("DOMContentLoaded", () => {
 
   hamburgerButton.addEventListener("click", () => {
     navInner.classList.toggle("open");
+    hamburgerButton.setAttribute(
+      "aria-expanded",
+      String(navInner.classList.contains("open")),
+    );
   });
+
+  megaLinks.forEach((link) => {
+    link.addEventListener("click", (event) => {
+      if (!mobileViewport.matches) {
+        return;
+      }
+
+      event.preventDefault();
+
+      const currentItem = link.parentElement;
+      const shouldOpen = !currentItem.classList.contains("mobile-open");
+
+      closeMobileSubmenus();
+
+      if (shouldOpen) {
+        currentItem.classList.add("mobile-open");
+      }
+    });
+  });
+
+  footerColumns.forEach((column) => {
+    const toggle = column.querySelector(".f-col-toggle");
+
+    if (!toggle) {
+      return;
+    }
+
+    toggle.addEventListener("click", () => {
+      if (!mobileViewport.matches) {
+        return;
+      }
+
+      const shouldOpen = !column.classList.contains("is-open");
+
+      footerColumns.forEach((item) => {
+        item.classList.remove("is-open");
+
+        const itemToggle = item.querySelector(".f-col-toggle");
+
+        if (itemToggle) {
+          itemToggle.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      if (shouldOpen) {
+        column.classList.add("is-open");
+        toggle.setAttribute("aria-expanded", "true");
+      }
+    });
+  });
+
+  window.addEventListener("resize", () => {
+    syncDesktopState();
+    syncFooterAccordion();
+    syncMobileLayout();
+  });
+  syncDesktopState();
+  syncFooterAccordion();
+  syncMobileLayout();
 
   new Swiper("#heroSwiper", {
     loop: true,
