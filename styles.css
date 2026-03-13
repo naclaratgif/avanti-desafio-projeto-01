@@ -17,6 +17,8 @@
   --container: 1178px;
   --section-sm: 1010px;
   --page-gutter: 20px;
+  --topbar-height: 18px;
+  --header-height: 55px;
 }
 html {
   scroll-behavior: smooth;
@@ -49,6 +51,9 @@ img {
   padding: 3px 16px 4px;
   font-size: 11px;
   line-height: 1;
+  position: sticky;
+  top: 0;
+  z-index: 80;
 }
 .topbar strong {
   font-weight: 700;
@@ -62,6 +67,9 @@ img {
 .header {
   background: #fff;
   border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: var(--topbar-height);
+  z-index: 70;
 }
 .header-inner {
   max-width: var(--container);
@@ -185,6 +193,10 @@ img {
 /* ── NAV ── */
 .nav {
   border-top: 1px solid #efefef;
+  position: sticky;
+  top: calc(var(--topbar-height) + var(--header-height));
+  z-index: 60;
+  background: #fff;
 }
 .nav-inner {
   max-width: var(--container);
@@ -1208,6 +1220,10 @@ img {
   }
 }
 @media (max-width: 768px) {
+  :root {
+    --topbar-height: 22px;
+    --header-height: 62px;
+  }
   html {
     overflow-x: hidden;
     overscroll-behavior-x: none;
